@@ -513,7 +513,7 @@ def main():
     title(doc, "七、附录")
     sub(doc, "（一）仓库与启动")
     para(doc, "仓库目录：242806010125_郭子雨_实验三_StudyAgent；Git 标签 v1.0。", indent=False)
-    para(doc, "启动：copy .env.example .env，填写 DEEPSEEK_API_KEY；python app.py；浏览器访问 http://127.0.0.1:5002。", indent=False)
+    para(doc, "在线访问：http://121.43.32.48:8002（阿里云 ECS，systemd 服务 studyagent）；本地启动：copy .env.example .env，填写 DEEPSEEK_API_KEY，python app.py，访问 http://127.0.0.1:5002。", indent=False)
     para(doc, "测试：python -m pytest -q（32 passed）；评估：python eval\\run_eval.py。", indent=False)
     sub(doc, "（二）材料索引")
     for item in [

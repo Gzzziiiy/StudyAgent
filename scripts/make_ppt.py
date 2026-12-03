@@ -437,7 +437,8 @@ def slide_close(prs):
     bg.fore_color.rgb = FOREST
     textbox(slide, 0.85, 1.0, 8.0, 0.3, "DEMO & MATERIALS", 11, True, LIME)
     textbox(slide, 0.85, 1.45, 11.5, 0.8, "从“能聊”到“能查、能做、能拒绝”。", 34, True, WHITE)
-    textbox(slide, 0.88, 2.45, 10.8, 0.5, "现场演示入口：http://127.0.0.1:5002", 18, True, LIME)
+    textbox(slide, 0.88, 2.35, 10.8, 0.4, "在线演示：http://121.43.32.48:8002", 18, True, LIME)
+    textbox(slide, 0.88, 2.78, 10.8, 0.35, "本机备用：http://127.0.0.1:5002", 12, True, RGBColor(0xD8, 0xE6, 0xDC))
     bullets(
         slide,
         0.88,

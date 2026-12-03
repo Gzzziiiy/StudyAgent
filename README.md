@@ -7,8 +7,10 @@
 - Agent 工具：`get_assignments`、`get_tasks`、`create_task`
 - 模型：DeepSeek（OpenAI 兼容接口），也兼容 Anthropic Messages 协议端点
 - 固定业务基准日：`2026-11-06`（对应附录 C；可用环境变量修改）
+- **在线演示（阿里云 ECS）：<http://121.43.32.48:8002>**
+- 本地演示：<http://127.0.0.1:5002>
 
-> **只有一项需要你操作：把 DeepSeek API Key 写入本地 `.env`。** 其余依赖安装、数据库初始化、测试、报告和验收材料已准备好。密钥只从环境变量读取，不写入数据库、日志或前端。
+> 云端已部署并完成真实工具调用测试。本地首次运行仍需在 `.env` 填写 `DEEPSEEK_API_KEY`；云端 Key 存放在服务器 `/opt/studyagent/.env`（权限 600），不在仓库中。
 
 ## 一、5 分钟启动
 
@@ -54,6 +56,16 @@ STUDYAGENT_TODAY=2026-11-06
 ```
 
 浏览器打开 **<http://127.0.0.1:5002>**。
+
+### 4. 云端演示（已部署）
+
+- 地址：**<http://121.43.32.48:8002>**
+- 服务器：阿里云 ECS `121.43.32.48`，systemd 服务 `studyagent`，gunicorn 监听 `0.0.0.0:8002`
+- 运行目录：`/opt/studyagent`，数据库 `/opt/studyagent/data/studyagent.db`（4 作业、5 待办）
+- 服务管理：`systemctl status studyagent` / `systemctl restart studyagent`
+- 安全组：入方向 TCP `8002` 已放行
+- 云端 `.env` 不随仓库提交；更换 Key 后执行 `systemctl restart studyagent`
+- 已通过云端实测：`get_assignments`/`get_tasks` 真实查询、3 条 pending、确认后返回任务 ID 6/7/8；随后已重置为 5 条待办
 
 首次启动自动建库并写入 4 条作业、5 条待办。数据库在 `data/studyagent.db`。需要恢复初始数据时：
 
@@ -154,7 +166,7 @@ git log --oneline --decorate
 git tag
 ```
 
-云服务器部署不是本实验的强制项；本项目按本地 Web 应用验收。若后续部署，设置 `STUDYAGENT_HOST=0.0.0.0` 并用 gunicorn 启动即可。
+项目已部署到阿里云 ECS：<http://121.43.32.48:8002>。服务器上用 systemd 托管 gunicorn，服务名 `studyagent`；8000 为实验一、8001 为实验二、8002 为实验三，互不干扰。云端 Key 只存在服务器 `.env` 中，不进入 Git。
 
 ## 七、常见问题
 

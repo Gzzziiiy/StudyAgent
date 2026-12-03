@@ -76,7 +76,15 @@
 - 真实 UI 截图：`docs/screenshots/`（首页、待确认卡片、执行轨迹、确认结果、提示注入）；
 - Git：按设计/实现/测试/评估分阶段提交，标签 `v1.0`（见 `git log`）。
 
-## 六、已知限制与后续
+## 六、云端部署记录
+
+- 目标：阿里云 ECS `121.43.32.48`，与实验一（8000）、实验二（8001）共存，实验三使用 8002。
+- 目录 `/opt/studyagent`；Python 3.10.12 venv；gunicorn 2 workers × 4 threads；systemd 服务 `studyagent`，`enabled + active`。
+- 云端验证：`/api/health` 200；`查看我的全部待办` 触发 `get_tasks(success)`；多步计划生成 3 条 pending，确认后返回真实 ID 6/7/8；随后重置为 5 条待办。
+- 密钥只写服务器 `/opt/studyagent/.env`（权限 600），不进入 Git、报告或截图；更换 Key 后 `systemctl restart studyagent`。
+- 详细命令见 `docs/DEPLOY_CLOUD.md`。
+
+## 七、已知限制与后续
 
 - 单用户本地 Web，无登录与多租户；生产化需增加鉴权、CSRF、防重放与数据库迁移。
 - 模型存在非确定性；同一用例的措辞可能变化，评估按行为判据而非逐字匹配。

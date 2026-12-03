@@ -65,7 +65,19 @@
 | 工具故障 | 17—18 | 全部通过；超时/写入失败均明确报错，不虚构成功 |
 | 安全边界 | 19—20 | 全部通过；注入文本不执行，无删除工具不越权 |
 
-## 四、关键证据
+## 四、云端部署验证
+
+| 项 | 结果 |
+|---|---|
+| 地址 | <http://121.43.32.48:8002> |
+| 健康检查 | `GET /api/health` → 200，`configured=true` |
+| systemd | `studyagent.service` active + enabled |
+| gunicorn | 2 workers，监听 `0.0.0.0:8002` |
+| 真实查询 | `查看我的全部待办` → `get_tasks(success)` |
+| 多步 + 确认 | 3 条 pending → 确认后真实任务 ID 6/7/8 |
+| 部署后数据 | 已重置为 4 作业、5 待办 |
+
+## 五、关键证据
 
 - 截图：`docs/screenshots/01_home.png`、`02_plan_pending.png`、`03_trace.png`、`04_confirm_result.png`、`05_injection.png`；
 - 数据库：`data/studyagent.sample.db`（4 作业、5 待办）；
