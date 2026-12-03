@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>StudyAgent · 智能学习助理</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M6 8.5C6 6.6 7.6 5 9.5 5H26v20H9.5A3.5 3.5 0 0 1 6 21.5v-13Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M10 10h11M10 15h8M10 20h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="25" cy="25" r="4.5" fill="currentColor"/>
+            <path d="m23.3 25 1.2 1.2 2.2-2.4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">StudyAgent</div>
+          <div class="brand-sub">智能学习助理 · 实验三</div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">运行状态</div>
+        <div class="status-card">
+          <div class="status-row">
+            <span class="status-dot" id="model-dot"></span>
+            <span id="model-label">{{ provider }}</span>
+          </div>
+          <div class="status-row muted">
+            <span>业务基准日</span>
+            <strong>{{ today }}</strong>
+          </div>
+          <div class="status-row muted">
+            <span>本地数据</span>
+            <strong id="db-stats">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">试试这样问</div>
+        <div class="quick-list" id="quick-list">
+          <button class="quick" data-prompt="下周哪些课程有作业到期？帮我看看截止日期。">下周有哪些作业到期？</button>
+          <button class="quick" data-prompt="查看我已有的全部待办">查看我的全部待办</button>
+          <button class="quick" data-prompt="我下周有三门课的作业，帮我查看截止日期，结合我每天能学习2小时的时间制定计划；经我确认后加入待办。">制定下周学习计划并加入待办</button>
+          <button class="quick" data-prompt="只看优先级高的待办">只看高优先级待办</button>
+        </div>
+      </div>
+
+      <div class="side-section safety-card">
+        <div class="safety-title">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M10 2 3.5 4.5v4.7c0 3.7 2.7 7 6.5 8.8 3.8-1.8 6.5-5.1 6.5-8.8V4.5L10 2Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="m7.2 9.8 1.8 1.8 3.8-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          写入安全
+        </div>
+        <p>创建待办必须先由你在界面点击确认。模型不能直接写库，也没有删除工具。</p>
+        <div class="metric-line">
+          <span>未确认写入</span>
+          <strong id="unconfirmed-writes">0</strong>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <span>Python · Flask · SQLite</span>
+        <span>v1.0</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>学习任务对话</h1>
+          <p>真实查询本地作业与待办，计划确认后才写入。</p>
+        </div>
+        <div class="top-actions">
+          <span class="badge" id="configured-badge">检查配置中</span>
+          <button class="icon-btn" id="trace-toggle" type="button" title="打开执行轨迹">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            执行轨迹
+          </button>
+          <button class="icon-btn ghost" id="reset-btn" type="button" title="清空当前对话">清空对话</button>
+        </div>
+      </header>
+
+      <div class="config-banner" id="config-banner" hidden>
+        <div class="config-icon">!</div>
+        <div>
+          <strong>尚未配置模型 API Key</strong>
+          <p>复制 <code>.env.example</code> 为 <code>.env</code>，填写 <code>DEEPSEEK_API_KEY</code> 后重启。数据库、工具与安全流程仍可在测试中验证。</p>
+        </div>
+      </div>
+
+      <section class="chat" id="chat" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-eyebrow">STUDY AGENT · TOOL CALLING</div>
+          <h2>把“查作业、排计划、建待办”<br>交给一个会调用工具的助理。</h2>
+          <p>我能读取本地 SQLite 中的真实课程作业和待办。涉及写操作时，我会先给出待确认清单，只有你点击确认后才会写入。</p>
+          <div class="capability-grid">
+            <div class="capability">
+              <span class="cap-index">01</span>
+              <strong>查作业</strong>
+              <p>按课程与截止日期查询真实记录，不编造。</p>
+            </div>
+            <div class="capability">
+              <span class="cap-index">02</span>
+              <strong>排计划</strong>
+              <p>结合紧急程度与每天可用时间生成安排。</p>
+            </div>
+            <div class="capability">
+              <span class="cap-index">03</span>
+              <strong>建待办</strong>
+              <p>先暂存、再确认，保留可核对的工具轨迹。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="pending-wrap" id="pending-wrap" hidden></div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="message-input" rows="2" maxlength="2000" placeholder="例如：下周哪些课程有作业到期？结合每天 2 小时帮我排个计划。" aria-label="输入消息"></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint">Enter 发送 · Shift + Enter 换行</span>
+            <button class="send-btn" id="send-btn" type="submit">
+              <span>发送</span>
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                <path d="m3.5 10 13-6-4.5 12-2.2-4.5L3.5 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="m9.8 11.5 3.1-3.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <p class="privacy-note">本地演示环境 · 对话与工具日志保存在本机 SQLite · 请勿粘贴真实密钥或敏感个人信息</p>
+      </div>
+    </main>
+
+    <aside class="trace-panel" id="trace-panel" aria-label="执行轨迹">
+      <div class="trace-head">
+        <div>
+          <div class="side-label">EXECUTION TRACE</div>
+          <h2>执行轨迹</h2>
+        </div>
+        <button class="close-btn" id="trace-close" type="button" aria-label="关闭执行轨迹">×</button>
+      </div>
+      <div class="trace-metrics" id="trace-metrics">
+        <div><span>工具调用</span><strong id="m-calls">0</strong></div>
+        <div><span>成功写入</span><strong id="m-writes">0</strong></div>
+        <div><span>未确认写入</span><strong id="m-unconfirmed">0</strong></div>
+      </div>
+      <div class="trace-empty" id="trace-empty">
+        <div class="trace-empty-ring"></div>
+        <p>尚未调用工具</p>
+        <span>发送问题后，这里会按时间显示工具名、参数、结果与耗时。</span>
+      </div>
+      <div class="trace-list" id="trace-list"></div>
+      <div class="trace-foot">日志只读 · session 隔离 · 失败同样留痕</div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
