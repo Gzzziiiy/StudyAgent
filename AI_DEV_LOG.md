@@ -81,6 +81,7 @@
 - 目标：阿里云 ECS `121.43.32.48`，与实验一（8000）、实验二（8001）共存，实验三使用 8002。
 - 目录 `/opt/studyagent`；Python 3.10.12 venv；gunicorn 2 workers × 4 threads；systemd 服务 `studyagent`，`enabled + active`。
 - 云端验证：`/api/health` 200；`查看我的全部待办` 触发 `get_tasks(success)`；多步计划生成 3 条 pending，确认后返回真实 ID 6/7/8；随后重置为 5 条待办。
+- 源码已推送到 GitHub 公开仓库 <https://github.com/Gzzziiiy/StudyAgent>，包含 `main` 与标签 `v1.0`；推送使用服务器 Deploy Key，无需转移账号 Token。
 - 密钥只写服务器 `/opt/studyagent/.env`（权限 600），不进入 Git、报告或截图；更换 Key 后 `systemctl restart studyagent`。
 - 详细命令见 `docs/DEPLOY_CLOUD.md`。
 

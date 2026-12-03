@@ -446,7 +446,7 @@ def slide_close(prs):
         10.8,
         2.4,
         [
-            "代码仓库：242806010125_郭子雨_实验三_StudyAgent（Git 标签 v1.0）",
+            "GitHub：github.com/Gzzziiiy/StudyAgent（main + v1.0）",
             "实验报告：docs/实验报告.docx（5—8 页）",
             "20 例完整轨迹：docs/eval_results.json / eval_results.md",
             "验收脚本与教师问答：docs/验收指南.md",
