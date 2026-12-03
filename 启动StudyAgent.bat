@@ -11,6 +11,7 @@ if not exist ".env" (
   echo 已创建 .env，请填写 DEEPSEEK_API_KEY 后保存并关闭记事本。
   notepad ".env"
 )
+start "StudyAgent Server" ".venv\Scripts\python.exe" app.py
+timeout /t 2 /nobreak >nul
 start "" "http://127.0.0.1:5002"
-".venv\Scripts\python.exe" app.py
-pause
+exit /b 0
