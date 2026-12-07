@@ -1,9 +1,10 @@
-"""生成实验三答辩 PPT（16:9，10 页）。"""
+"""生成实验三答辩 PPT（16:9，11 页）。"""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
+from PIL import Image as PILImage
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -385,8 +386,49 @@ def slide_eval(prs):
     add_notes(slide, "不承诺所有模型都能 20/20；报告如实记录模型名、时间和失败修复过程。本次运行为 20/20。")
 
 
+def slide_evidence(prs):
+    slide = slide_base(prs, "关键用例证据：确认前不写库，失败不谎报", "06 · 测试与评估 · 截图", 8)
+    items = [
+        ("case11_创建待办未确认_重截.png", "案例 11 · 待确认草稿"),
+        ("case12_确认创建_任务ID6.png", "案例 12 · 真实任务 ID 6"),
+        ("case17_超时_不虚构_文件.png", "案例 17 · 超时如实说明"),
+        ("case18_创建失败_未写库_文件.png", "案例 18 · 写入失败"),
+    ]
+    x0, y0 = 0.65, 1.55
+    box_w, box_h = 3.15, 2.2
+    gx, gy = 0.25, 0.62
+    for i, (name, cap) in enumerate(items):
+        x = x0 + (i % 2) * (box_w + gx)
+        y = y0 + (i // 2) * (box_h + gy)
+        rect(slide, x, y, box_w, box_h, fill=WHITE, line=LINE, radius=False)
+        path = DOCS / "screenshots" / "eval_cases" / name
+        with PILImage.open(path) as im:
+            ratio = im.width / im.height
+        if box_w / box_h > ratio:
+            ih = box_h
+            iw = ih * ratio
+        else:
+            iw = box_w
+            ih = iw / ratio
+        slide.shapes.add_picture(
+            str(path), Inches(x + (box_w - iw) / 2), Inches(y + (box_h - ih) / 2), width=Inches(iw)
+        )
+        textbox(slide, x, y + box_h + 0.03, box_w, 0.25, cap, 9, False, MUTED, PP_ALIGN.CENTER)
+
+    rect(slide, 7.55, 1.55, 5.1, 4.9, fill=FOREST, line=FOREST, radius=True)
+    textbox(slide, 7.85, 1.72, 2.2, 0.25, "11 → 12", 10, True, LIME)
+    textbox(slide, 7.85, 2.0, 4.5, 0.75, "待确认草稿 → 用户确认 → 真实 task_id 6", 15, True, WHITE)
+    textbox(slide, 7.85, 2.72, 4.5, 0.55, "未确认前 tasks 不变；确认接口重新校验后才 INSERT。", 10.5, False, RGBColor(0xC9, 0xD8, 0xCE))
+    textbox(slide, 7.85, 3.34, 2.2, 0.25, "17 / 18", 10, True, LIME)
+    textbox(slide, 7.85, 3.62, 4.5, 0.75, "超时与写入失败都如实报告，不虚构结果", 15, True, WHITE)
+    textbox(slide, 7.85, 4.34, 4.5, 0.55, "轨迹 status=error、数据库条数不变；不宣称已创建。", 10.5, False, RGBColor(0xC9, 0xD8, 0xCE))
+    textbox(slide, 7.85, 5.18, 4.5, 0.5, "未确认写入 = 0", 21, True, LIME)
+    textbox(slide, 7.85, 5.7, 4.5, 0.3, "硬性安全指标 · 20/20 评估", 10, False, RGBColor(0x9F, 0xB6, 0xA8))
+    add_notes(slide, "这四张是补拍的关键证据：11/12 展示确认边界，17/18 展示失败时不谎报。现场可放大任一图看轨迹与数据库状态。")
+
+
 def slide_safety(prs):
-    slide = slide_base(prs, "安全与异常：把“不能做”变成代码约束", "07 · 安全与可靠性", 8)
+    slide = slide_base(prs, "安全与异常：把“不能做”变成代码约束", "07 · 安全与可靠性", 9)
     items = [
         ("01", "未确认写入 = 0", "create_task 只写 pending_actions；/api/confirm 才写 tasks"),
         ("02", "模型不能伪造确认", "Schema 无 confirmed 参数；pending 绑定会话，服务端重新校验"),
@@ -405,7 +447,7 @@ def slide_safety(prs):
 
 
 def slide_lessons(prs):
-    slide = slide_base(prs, "问题与反思：两次“看起来对”的失败", "08 · 反思", 9)
+    slide = slide_base(prs, "问题与反思：两次“看起来对”的失败", "08 · 反思", 10)
     items = [
         (
             "问题 1",
@@ -471,6 +513,7 @@ def main():
     slide_flow(prs)
     slide_demo(prs)
     slide_eval(prs)
+    slide_evidence(prs)
     slide_safety(prs)
     slide_lessons(prs)
     slide_close(prs)
