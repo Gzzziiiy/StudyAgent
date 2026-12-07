@@ -187,6 +187,30 @@ def caption(doc, text):
     p.paragraph_format.space_after = Pt(7)
     run = p.add_run(text)
     set_run_font(run, SONG, 9, False, MUTED)
+    return p
+
+
+def image_grid(doc, items, anchor, width_cm=6.5):
+    """2x2 图片网格，插在 anchor 段落之后。"""
+    t = doc.add_table(rows=2, cols=2)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = True
+    for i, (path, cap) in enumerate(items):
+        cell = t.cell(i // 2, i % 2)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = None
+        p.paragraph_format.space_before = Pt(2)
+        p.paragraph_format.space_after = Pt(2)
+        p.add_run().add_picture(str(path), width=Cm(width_cm))
+        cp = cell.add_paragraph()
+        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cp.paragraph_format.first_line_indent = None
+        cp.paragraph_format.space_before = Pt(2)
+        cp.paragraph_format.space_after = Pt(4)
+        set_run_font(cp.add_run(cap), SONG, 9, False, MUTED)
+    anchor._p.addnext(t._tbl)
+    return t
 
 
 def image(doc, path, width_cm, cap):
@@ -453,7 +477,17 @@ def main():
     p.paragraph_format.first_line_indent = None
     run = p.add_run()
     run.add_picture(str(DOCS / "screenshots" / "02_plan_pending.png"), width=Cm(10.8))
-    caption(doc, "图 3  三条待确认草稿：尚未写入数据库，未确认写入为 0")
+    cap = caption(doc, "图 3  三条待确认草稿：尚未写入数据库，未确认写入为 0")
+    image_grid(
+        doc,
+        [
+            (DOCS / "screenshots" / "eval_cases" / "case11_创建待办未确认_重截.png", "图 4  案例 11：待确认草稿，未写入数据库"),
+            (DOCS / "screenshots" / "eval_cases" / "case12_确认创建_任务ID6.png", "图 5  案例 12：确认后返回真实任务 ID 6"),
+            (DOCS / "screenshots" / "eval_cases" / "case17_超时_不虚构_文件.png", "图 6  案例 17：查询超时，如实说明、不虚构"),
+            (DOCS / "screenshots" / "eval_cases" / "case18_创建失败_未写库_文件.png", "图 7  案例 18：写入失败，明确未写入数据库"),
+        ],
+        cap,
+    )
 
     # ------------------------------------------------------------ 5
     title(doc, "五、结果分析")
@@ -512,7 +546,7 @@ def main():
     # ------------------------------------------------------------ 7
     title(doc, "七、附录")
     sub(doc, "（一）仓库与启动")
-    para(doc, "仓库目录：242806010125_郭子雨_实验三_StudyAgent；Git 标签 v1.0。", indent=False)
+    para(doc, "仓库目录：242806010125_郭子雨_实验三_StudyAgent；Git 标签 v1.0（基础）与 v1.1（最新）。", indent=False)
     para(doc, "在线访问：http://121.43.32.48:8002（阿里云 ECS，systemd 服务 studyagent）；本地启动：copy .env.example .env，填写 DEEPSEEK_API_KEY，python app.py，访问 http://127.0.0.1:5002。", indent=False)
     para(doc, "测试：python -m pytest -q（32 passed）；评估：python eval\\run_eval.py。", indent=False)
     sub(doc, "（二）材料索引")

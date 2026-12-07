@@ -162,7 +162,7 @@ AI_DEV_LOG.md          AI 协作记录
 
 GitHub：**<https://github.com/Gzzziiiy/StudyAgent>**
 
-仓库已按“设计 → 实现 → 测试 → 评估”分阶段提交，并打标签 `v1.0`。查看：
+仓库已按“设计 → 实现 → 测试 → 评估”分阶段提交，并打标签 `v1.0`（基础版本）与 `v1.1`（最终提交，含补拍截图与报告/PPT 更新）。查看：
 
 ```powershell
 git log --oneline --decorate
