@@ -9,7 +9,8 @@
 - 固定业务基准日：`2026-11-06`（对应附录 C；可用环境变量修改）
 - **在线演示（阿里云 ECS）：<http://121.43.32.48:8002>**
 - **GitHub 仓库：<https://github.com/Gzzziiiy/StudyAgent>**
-- **演示视频：<https://github.com/Gzzziiiy/StudyAgent/blob/main/docs/video/StudyAgent_Demo.mp4>**（约 7 分 45 秒）
+- **演示视频在线播放：<http://121.43.32.48:8002/static/video/StudyAgent_Demo.mp4>**（约 7 分 45 秒，阿里云直连）
+- **演示视频 GitHub：<https://github.com/Gzzziiiy/StudyAgent/blob/main/docs/video/StudyAgent_Demo.mp4>**（可下载）
 - 本地演示：<http://127.0.0.1:5002>
 
 > 云端已部署并完成真实工具调用测试。本地首次运行仍需在 `.env` 填写 `DEEPSEEK_API_KEY`；云端 Key 存放在服务器 `/opt/studyagent/.env`（权限 600），不在仓库中。
