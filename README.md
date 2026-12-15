@@ -4,9 +4,9 @@
 
 ## 🎥 演示视频（建议先看）
 
-- **在线播放（阿里云直连，点开即看）：<http://121.43.32.48:8002/static/video/StudyAgent_Demo.mp4>**
+- **在线播放（阿里云直连，点开即看）：<http://121.43.32.48:8002/static/video/%E8%BD%AF%E4%BB%B6%E6%BC%94%E7%A4%BA.mp4>**
 - 时长约 7 分 45 秒：真实作业查询 → 多步计划 → 待确认草稿 → 确认写入 → 提示词注入 → 测试与 20 例评估
-- GitHub 文件：[`00_演示视频/StudyAgent_Demo.mp4`](00_演示视频/StudyAgent_Demo.mp4)（31 MB 可下载；GitHub 不内嵌预览大视频）
+- GitHub 文件：[`软件演示/软件演示.mp4`](软件演示/软件演示.mp4)（31 MB 可下载；GitHub 不内嵌预览大视频）
 
 - 学生：郭子雨（242806010125，24计科一班）
 - 技术栈：Python 3.11+、Flask 3、SQLite、原生 HTML/CSS/JS
@@ -15,8 +15,8 @@
 - 固定业务基准日：`2026-11-06`（对应附录 C；可用环境变量修改）
 - **在线演示（阿里云 ECS）：<http://121.43.32.48:8002>**
 - **GitHub 仓库：<https://github.com/Gzzziiiy/StudyAgent>**
-- **演示视频在线播放：<http://121.43.32.48:8002/static/video/StudyAgent_Demo.mp4>**（约 7 分 45 秒，阿里云直连）
-- **演示视频 GitHub：<https://github.com/Gzzziiiy/StudyAgent/tree/main/00_演示视频>**（可下载）
+- **演示视频在线播放：<http://121.43.32.48:8002/static/video/%E8%BD%AF%E4%BB%B6%E6%BC%94%E7%A4%BA.mp4>**（约 7 分 45 秒，阿里云直连）
+- **演示视频 GitHub：<https://github.com/Gzzziiiy/StudyAgent/tree/main/%E8%BD%AF%E4%BB%B6%E6%BC%94%E7%A4%BA>**（可下载）
 - 本地演示：<http://127.0.0.1:5002>
 
 > 云端已部署并完成真实工具调用测试。本地首次运行仍需在 `.env` 填写 `DEEPSEEK_API_KEY`；云端 Key 存放在服务器 `/opt/studyagent/.env`（权限 600），不在仓库中。
@@ -148,7 +148,7 @@ DeepSeek / Anthropic 兼容端点       SQLite（作业、待办、会话、待�
 ## 五、目录
 
 ```
-00_演示视频/            实验三演示录屏（根目录直接可见）
+软件演示/              实验三演示录屏（根目录直接可见）
 studyagent/            Agent、工具、LLM 适配、提示词、数据库
 templates/ static/     聊天界面
 data/                  SQLite 运行库（已 gitignore）
